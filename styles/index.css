@@ -298,10 +298,14 @@ button {
     margin-top: 2.5rem;
 }
 
-.landing-title {
+.landing-artwork {
     position: relative;
     width: 45vw;
     max-width: 860px;
+}
+
+.landing-title {
+    position: relative;
 }
 
 .landing-img {
@@ -310,17 +314,19 @@ button {
     height: auto;
 }
 
-.hero-letters {
+.hero-letters,
+.footer-motion,
+.motion-toggle {
     display: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .landing-title:has(.hero-letters) .landing-img {
+    .letter-motion-ready .landing-img {
         clip-path: inset(60.139% 0 0);
     }
 
-    .hero-letters,
-    .hero-letter {
+    .letter-motion-ready .hero-letters,
+    .letter-motion-ready .hero-letter {
         display: block;
         position: absolute;
         inset: 0;
@@ -330,24 +336,93 @@ button {
         background: url("../assets/hero.webp") center / 100% 100% no-repeat;
         clip-path: var(--letter-shape);
         transform-origin: var(--letter-center) 30%;
-        transition: scale 0.25s ease-out;
+        animation: letter-float 4.8s ease-in-out var(--letter-delay) infinite;
     }
 
-    body:not(.past-landing) .hero-letter {
-        animation: letter-pulse 2.15s ease-in-out var(--letter-delay) 2;
+    .motion-paused .hero-letter,
+    .motion-offscreen .hero-letter {
+        animation-play-state: paused;
     }
 
-    .hero-letter:hover {
-        scale: 1.03;
-    }
-
-    @keyframes letter-pulse {
-        0%, 62%, 100% {
+    @keyframes letter-float {
+        0%, 49%, 83%, 100% {
             transform: none;
         }
 
-        28% {
-            transform: translateY(-4px) scale(1.065);
+        23% {
+            transform: translate(var(--float-x), var(--float-y)) rotate(var(--float-angle)) scale(var(--float-size));
+        }
+
+        67% {
+            transform: translate(var(--sway-x), var(--sway-y)) rotate(var(--sway-angle)) scale(var(--sway-size));
+        }
+    }
+
+    .letter-motion-ready .motion-toggle {
+        display: grid;
+        place-items: center;
+        position: absolute;
+        z-index: 1;
+        right: 0;
+        width: 2.75rem;
+        height: 2.75rem;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-small);
+        background: var(--page-bg);
+        color: var(--text);
+        cursor: pointer;
+    }
+
+    .landing-artwork .motion-toggle {
+        bottom: calc(100% + 0.125rem);
+    }
+
+    .footer-artwork .motion-toggle {
+        bottom: 0;
+    }
+
+    .motion-toggle::before {
+        content: "";
+        width: 0.65rem;
+        height: 0.75rem;
+        border-inline: 2px solid currentColor;
+    }
+
+    .motion-toggle[aria-pressed="true"]::before {
+        width: 0;
+        height: 0;
+        border: 0.4rem solid transparent;
+        border-right: 0;
+        border-left: 0.65rem solid currentColor;
+    }
+
+    .letter-motion-ready .footer-art {
+        display: none;
+    }
+
+    .letter-motion-ready .footer-motion {
+        display: block;
+        position: relative;
+        aspect-ratio: 2.55;
+    }
+
+    .footer-motion .hero-letters {
+        inset: 10% 7% auto;
+        aspect-ratio: 1923 / 577;
+    }
+
+    .footer-motion .hero-letter {
+        animation-name: letter-gather;
+        animation-duration: 7.4s;
+    }
+
+    @keyframes letter-gather {
+        0%, 14%, 87%, 100% {
+            transform: none;
+        }
+
+        43%, 61% {
+            transform: translate(var(--pile-x), var(--pile-y)) rotate(var(--pile-angle)) scale(var(--pile-size));
         }
     }
 }
@@ -485,6 +560,10 @@ button {
     line-height: 1.8;
 }
 
+.offer-notebook p + p {
+    margin-top: 0.65rem;
+}
+
 
 /* =========================================
    ABOUT
@@ -503,8 +582,16 @@ button {
 
     display: grid;
     grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr);
+    grid-template-areas:
+        "content portrait"
+        "highlights portrait";
     align-items: center;
-    gap: clamp(3rem, 7vw, 7rem);
+    gap: 2rem clamp(3rem, 7vw, 7rem);
+}
+
+.about-content {
+    grid-area: content;
+    align-self: end;
 }
 
 .about-content h2 {
@@ -532,11 +619,12 @@ button {
 }
 
 .about-highlights {
+    grid-area: highlights;
+    align-self: start;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1rem;
 
-    margin-top: 3rem;
 }
 
 .about-highlight {
@@ -564,6 +652,7 @@ button {
 }
 
 .about-portrait {
+    grid-area: portrait;
     display: block;
     width: 100%;
     height: auto;
@@ -818,6 +907,7 @@ button {
 .section-contact {
     min-height: 80vh;
     min-height: 80svh;
+    padding-bottom: clamp(2rem, 5vw, 4rem);
 
     display: flex;
     align-items: center;
@@ -920,18 +1010,22 @@ a.contact-item:hover {
     height: auto;
     min-height: 0;
 
-    padding: 2rem var(--page-gutter) 2rem;
-    margin-top: 10vh;
-
-    border-top: 1px solid var(--border);
-    background: #090D10;
+    padding: 1rem var(--page-gutter) 2rem;
+    background: linear-gradient(var(--page-bg), #090D10);
 }
+
+.footer-artwork {
+    position: relative;
+    width: min(28rem, 100%);
+    margin: 0 auto 1.25rem;
+}
+
 .footer-art {
     display: block;
     width: clamp(7rem, 17vw, 13rem);
     max-width: 100%;
     height: auto;
-    margin: 0 auto 1.5rem;
+    margin: 0 auto;
 }
 
 .footer-content {
@@ -1403,7 +1497,7 @@ summary:focus-visible {
 
     .about-container {
         grid-template-columns: minmax(0, 1fr) minmax(220px, 0.75fr);
-        gap: 3rem;
+        column-gap: 3rem;
     }
 
     .offer-grid,
@@ -1475,7 +1569,7 @@ summary:focus-visible {
         margin-top: 2rem;
     }
 
-    .landing-title {
+    .landing-artwork {
         width: 100%;
         max-width: 450px;
         margin: 0 auto;
@@ -1531,13 +1625,21 @@ summary:focus-visible {
 
     .about-container {
         grid-template-columns: 1fr;
-        gap: 2.5rem;
+        grid-template-areas: "content" "portrait" "highlights";
+        gap: 1.75rem;
     }
 
     .about-highlights {
-        grid-template-columns: 1fr;
-        gap: 1.25rem;
-        margin-top: 2rem;
+        gap: 0.65rem;
+    }
+
+    .about-highlight-value {
+        font-size: clamp(0.9rem, 4vw, 1.2rem);
+        overflow-wrap: anywhere;
+    }
+
+    .about-highlight-label {
+        font-size: 0.72rem;
     }
 
     .about-highlight {
@@ -1545,7 +1647,7 @@ summary:focus-visible {
     }
 
     .about-portrait {
-        max-width: 400px;
+        max-width: 300px;
         margin: 0 auto;
     }
 
