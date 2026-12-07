@@ -84,7 +84,7 @@ body {
     overflow-x: hidden;
 }
 
-body.menu-active {
+body:has(.menu-overlay[open]) {
     overflow: hidden;
 }
 
@@ -330,17 +330,24 @@ button {
         background: url("../assets/hero.webp") center / 100% 100% no-repeat;
         clip-path: var(--letter-shape);
         transform-origin: var(--letter-center) 30%;
-        animation: letter-rise 0.95s ease-in-out var(--letter-delay);
-        transition: transform 0.22s ease-out;
+        transition: scale 0.25s ease-out;
+    }
+
+    body:not(.past-landing) .hero-letter {
+        animation: letter-pulse 2.15s ease-in-out var(--letter-delay) 2;
     }
 
     .hero-letter:hover {
-        transform: translateY(-2px) scale(1.04);
+        scale: 1.03;
     }
 
-    @keyframes letter-rise {
-        45% {
-            transform: translateY(-3px) scale(1.035);
+    @keyframes letter-pulse {
+        0%, 62%, 100% {
+            transform: none;
+        }
+
+        28% {
+            transform: translateY(-4px) scale(1.065);
         }
     }
 }
@@ -913,20 +920,18 @@ a.contact-item:hover {
     height: auto;
     min-height: 0;
 
-    padding: 5rem var(--page-gutter) 2rem;
+    padding: 2rem var(--page-gutter) 2rem;
     margin-top: 10vh;
 
     border-top: 1px solid var(--border);
     background: #090D10;
 }
-.footer-bg {
-    position: absolute;
-    top: -210%;
-    left: 50%;
-    transform: translateX(-50%);
-    height: fit-content;
-    width: 35vw;
-    z-index: -1;
+.footer-art {
+    display: block;
+    width: clamp(7rem, 17vw, 13rem);
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto 1.5rem;
 }
 
 .footer-content {
@@ -1295,124 +1300,74 @@ a.contact-item:hover {
 }
 
 /* =========================================
-   FULLSCREEN MENU
+   NAVIGATION DIALOG
 ========================================= */
 
 .menu-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 200;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 100%;
-    height: 100vh;
-    height: 100dvh;
-
-    padding: 2rem;
-
-    background: rgba(12, 17, 21, 0.97);
-    backdrop-filter: blur(15px);
-    -webkit-backdrop-filter: blur(15px);
-
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-
-    transition:
-        opacity 0.4s ease,
-        visibility 0.4s ease;
+    width: min(27rem, calc(100% - 2rem));
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: clamp(1rem, 4vw, 1.5rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-large);
+    background: #151d24;
+    color: var(--text);
+    box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.35);
 }
 
-.menu-overlay.menu-open {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transition: opacity 0.4s ease;
+.menu-overlay::backdrop {
+    background: rgba(4, 8, 12, 0.78);
+    backdrop-filter: blur(6px);
+}
+
+.menu-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+    padding: 0 0.25rem 0.75rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.menu-heading h2 {
+    font: 400 1.6rem / 1.2 var(--font-heading);
 }
 
 .menu-panel {
-    width: 100%;
-    height: 100%;
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1.5rem;
-
-    transform: translateY(20px);
-    opacity: 0;
-
-    transition:
-        transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.4s ease;
-}
-
-@media (max-height: 520px) {
-    .menu-panel {
-        justify-content: safe center;
-        gap: 0.4rem;
-        overflow-y: auto;
-    }
-}
-
-.menu-open .menu-panel {
-    transform: translateY(0);
-    opacity: 1;
+    display: grid;
+    gap: 0.25rem;
 }
 
 .menu-link {
-    color: rgba(255, 255, 255, 0.5);
-
-    font-family: var(--font-heading);
-    font-size: clamp(2rem, 5vw, 3.5rem);
-    font-weight: 350;
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-small);
+    font-size: 1rem;
     text-decoration: none;
-
-    transition:
-        color 0.25s ease,
-        transform 0.25s ease;
-}
-
-.menu-link:hover {
-    color: white;
-    transform: translateY(-3px);
 }
 
 .menu-close {
-    position: absolute;
-    top: 2.5rem;
-    right: 2.5rem;
-
-    width: 44px;
-    height: 44px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    padding: 0;
-    border: none;
-    background: transparent;
-
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-small);
+    background: var(--surface);
+    color: var(--text);
     cursor: pointer;
-    opacity: 0.6;
-
-    transition:
-        opacity 0.25s ease,
-        transform 0.25s ease;
 }
 
+.menu-link:hover,
+.menu-link:focus-visible,
 .menu-close:hover {
-    opacity: 1;
-    transform: rotate(90deg);
-}
-
-.menu-close svg {
-    display: block;
+    background: var(--surface-hover);
 }
 
 
@@ -1649,10 +1604,6 @@ summary:focus-visible {
 
     /* Footer */
 
-    .section-footer {
-        padding-top: 4rem;
-    }
-
     .footer-main {
         padding-bottom: 3rem;
     }
@@ -1687,18 +1638,6 @@ summary:focus-visible {
         top: calc(var(--safe-top) + 1.5rem);
     }
 
-    .menu-close {
-        top: 1.5rem;
-        right: 1.25rem;
-    }
-
-    .menu-panel {
-        gap: 1.25rem;
-    }
-
-    .menu-link {
-        font-size: clamp(2rem, 9vw, 3rem);
-    }
 }
 
 
