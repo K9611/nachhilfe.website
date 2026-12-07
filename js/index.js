@@ -16,6 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const pastLanding = window.scrollY >= window.innerHeight * 0.9;
 
     document.body.classList.toggle("has-scrolled", scrolled);
+    document.body.classList.toggle("past-landing", pastLanding);
     navbar?.classList.toggle("is-compact", scrolled);
     sidebar?.classList.toggle("sidebar-open", pastLanding);
   };
@@ -59,57 +60,29 @@ document.addEventListener("DOMContentLoaded", () => {
   const menuLinks = document.querySelectorAll(".menu-link");
   const menuClose = document.querySelector(".menu-close");
 
-  const toggleMenu = (open) => {
-    if (!menuButton || !menuOverlay) return;
-
-    menuOverlay.classList.toggle("menu-open", open);
-
-    menuButton.setAttribute("aria-expanded", String(open));
-
-    menuButton.setAttribute(
-      "aria-label",
-      open ? "Menü schließen" : "Menü öffnen",
-    );
-
-    menuOverlay.setAttribute("aria-hidden", String(!open));
-
-    document.body.classList.toggle("menu-active", open);
-
-    if (open) menuClose?.focus({ preventScroll: true });
-    else menuButton.focus({ preventScroll: true });
-  };
-
-  if (menuButton && menuOverlay) {
+  if (menuButton && menuOverlay instanceof HTMLDialogElement) {
     menuButton.addEventListener("click", () => {
-      const isOpen = menuOverlay.classList.contains("menu-open");
+      menuOverlay.showModal();
+      menuButton.setAttribute("aria-expanded", "true");
+    });
 
-      toggleMenu(!isOpen);
+    menuOverlay.addEventListener("close", () => {
+      menuButton.setAttribute("aria-expanded", String(menuOverlay.open));
     });
 
     menuOverlay.addEventListener("click", (event) => {
-      if (event.target === menuOverlay) {
-        toggleMenu(false);
-      }
+      if (event.target !== menuOverlay) return;
+
+      const { left, right, top, bottom } = menuOverlay.getBoundingClientRect();
+      const outside = event.clientX < left || event.clientX > right ||
+        event.clientY < top || event.clientY > bottom;
+      if (outside) menuOverlay.close();
     });
 
     menuLinks.forEach((link) => {
-      link.addEventListener("click", () => {
-        toggleMenu(false);
-      });
+      link.addEventListener("click", () => menuOverlay.close());
     });
-
-    menuClose?.addEventListener("click", () => {
-      toggleMenu(false);
-    });
-
-    document.addEventListener("keydown", (event) => {
-      if (
-        event.key === "Escape" &&
-        menuOverlay.classList.contains("menu-open")
-      ) {
-        toggleMenu(false);
-      }
-    });
+    menuClose?.addEventListener("click", () => menuOverlay.close());
   }
 
   const currentYear = document.querySelector("#current-year");
