@@ -446,7 +446,7 @@
 
     <!-- Footer -->
     <footer id="footer" class="section-footer">
-      <img class="footer-bg" src="./assets/footer.png" alt="footer-bg">
+      <img class="footer-art" src="./assets/footer.png" width="1297" height="981" alt="" loading="lazy">
       <div class="footer-content">
 
         <div class="footer-bottom">
@@ -495,6 +495,7 @@
         <button
           class="navbar-btn-menu"
           aria-expanded="false"
+          aria-haspopup="dialog"
           aria-controls="menu-overlay"
           aria-label="Navigationsmenü öffnen"
           type="button"
@@ -632,32 +633,29 @@
     </div>
 
     <!-- Menu -->
-    <div id="menu-overlay" class="menu-overlay" aria-hidden="true">
-      <button
-        class="menu-close"
-        aria-label="Navigationsmenü schließen"
-        type="button"
-      >
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 16 16"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
+    <dialog id="menu-overlay" class="menu-overlay" aria-labelledby="menu-title">
+      <div class="menu-heading">
+        <h2 id="menu-title">Menü</h2>
+        <button
+          class="menu-close"
+          aria-label="Navigationsmenü schließen"
+          type="button"
+          autofocus
         >
-          <path d="M1 1L15 15M15 1L1 15" stroke="white" stroke-width="1.5" />
-        </svg>
-      </button>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M1 1L15 15M15 1L1 15" stroke="currentColor" stroke-width="1.5" />
+          </svg>
+        </button>
+      </div>
 
       <nav class="menu-panel" aria-label="Hauptnavigation">
-        <a href="#landing" class="menu-link">Home</a>
+        <a href="#landing" class="menu-link">Startseite</a>
         <a href="#offer" class="menu-link">Lernangebot</a>
         <a href="#about" class="menu-link">Über mich</a>
         <a href="#pricing" class="menu-link">Preise</a>
         <a href="#faq" class="menu-link">FAQ</a>
         <a href="#contact" class="menu-link">Kontakt</a>
       </nav>
-    </div>
+    </dialog>
   </body>
 </html>
