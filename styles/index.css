@@ -315,8 +315,7 @@ button {
 }
 
 .hero-letters,
-.footer-motion,
-.motion-toggle {
+.footer-motion {
     display: none;
 }
 
@@ -339,7 +338,6 @@ button {
         animation: letter-float 4.8s ease-in-out var(--letter-delay) infinite;
     }
 
-    .motion-paused .hero-letter,
     .motion-offscreen .hero-letter {
         animation-play-state: paused;
     }
@@ -356,44 +354,6 @@ button {
         67% {
             transform: translate(var(--sway-x), var(--sway-y)) rotate(var(--sway-angle)) scale(var(--sway-size));
         }
-    }
-
-    .letter-motion-ready .motion-toggle {
-        display: grid;
-        place-items: center;
-        position: absolute;
-        z-index: 1;
-        right: 0;
-        width: 2.75rem;
-        height: 2.75rem;
-        border: 1px solid var(--border-strong);
-        border-radius: var(--radius-small);
-        background: var(--page-bg);
-        color: var(--text);
-        cursor: pointer;
-    }
-
-    .landing-artwork .motion-toggle {
-        bottom: calc(100% + 0.125rem);
-    }
-
-    .footer-artwork .motion-toggle {
-        bottom: 0;
-    }
-
-    .motion-toggle::before {
-        content: "";
-        width: 0.65rem;
-        height: 0.75rem;
-        border-inline: 2px solid currentColor;
-    }
-
-    .motion-toggle[aria-pressed="true"]::before {
-        width: 0;
-        height: 0;
-        border: 0.4rem solid transparent;
-        border-right: 0;
-        border-left: 0.65rem solid currentColor;
     }
 
     .letter-motion-ready .footer-art {
@@ -417,12 +377,20 @@ button {
     }
 
     @keyframes letter-gather {
-        0%, 14%, 87%, 100% {
+        0%, 12%, 86%, 100% {
             transform: none;
         }
 
-        43%, 61% {
+        27% {
+            transform: translate(var(--gather-x), var(--gather-y)) rotate(var(--gather-angle)) scale(var(--gather-size));
+        }
+
+        44%, 59% {
             transform: translate(var(--pile-x), var(--pile-y)) rotate(var(--pile-angle)) scale(var(--pile-size));
+        }
+
+        72% {
+            transform: translate(var(--scatter-x), var(--scatter-y)) rotate(var(--scatter-angle)) scale(var(--scatter-size));
         }
     }
 }
