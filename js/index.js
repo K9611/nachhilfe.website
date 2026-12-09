@@ -26,21 +26,36 @@ function initializeLetterMotion() {
   });
 
   const footerLetters = artwork.cloneNode(true);
+  const pieces = [...footerLetters.querySelectorAll(".hero-letter")];
   const pile = [
     [42, 63, -24], [55, 37, 19], [49, 55, -22], [45, 70, 18], [36, 57, -12],
     [61, 43, 10], [46, 48, -19], [65, 69, -11], [58, 52, -29], [55, 72, 15],
   ];
+  const arrangements = [
+    { width: 0.8, mirror: 1, arc: -32, spread: 0.35 },
+    { width: 1.55, mirror: -1, arc: 38, spread: 0.65 },
+    { width: 1.15, mirror: 1, arc: 14, spread: -0.55 },
+  ];
+  let arrangement = Math.floor(random(0, arrangements.length));
 
-  footerLetters.querySelectorAll(".hero-letter").forEach((letter, index) => {
-    const origin = Number.parseFloat(letter.style.getPropertyValue("--letter-center"));
-    const [x, y, angle] = pile[index];
-    const varyPile = () => {
-      setPose(letter, "pile", `${x - origin + random(-3, 3)}%`,
-        `${y - 30 + random(-7, 7)}%`, `${angle + random(-12, 12)}deg`, random(0.72, 1));
-    };
+  const arrangePile = () => {
+    const { width, mirror, arc, spread } = arrangements[arrangement];
+    pieces.forEach((letter, index) => {
+      const origin = Number.parseFloat(letter.style.getPropertyValue("--letter-center"));
+      const [x, y, angle] = pile[index];
+      const travel = 50 + (x - 50) * width * mirror - origin + random(-2, 2);
+      const turn = angle * mirror + random(-12, 12);
+      const lift = arc * (0.45 + 0.55 * Math.abs(origin - 50) / 50);
+      setPose(letter, "gather", `${travel * 0.48}%`, `${lift}%`, `${turn * 0.6}deg`, 0.96);
+      setPose(letter, "pile", `${travel}%`, `${y - 30 + random(-5, 5)}%`, `${turn}deg`, random(0.74, 1));
+      setPose(letter, "scatter", `${travel * spread}%`, `${-lift * 0.7}%`, `${-turn * 0.45}deg`, 1.02);
+    });
+  };
 
-    varyPile();
-    letter.addEventListener("animationiteration", varyPile);
+  arrangePile();
+  pieces[0].addEventListener("animationiteration", () => {
+    arrangement = (arrangement + Math.floor(random(1, arrangements.length))) % arrangements.length;
+    arrangePile();
   });
   footerStage.append(footerLetters);
 
@@ -54,16 +69,6 @@ function initializeLetterMotion() {
     observer.observe(footer);
   }
 
-  const toggles = document.querySelectorAll(".motion-toggle");
-  toggles.forEach((button) => {
-    button.addEventListener("click", () => {
-      const paused = document.body.classList.toggle("motion-paused");
-      toggles.forEach((toggle) => {
-        toggle.setAttribute("aria-pressed", String(paused));
-        toggle.title = paused ? "Animation fortsetzen" : "Animation pausieren";
-      });
-    });
-  });
   document.body.classList.add("letter-motion-ready");
 }
 
